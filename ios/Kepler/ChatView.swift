@@ -14,6 +14,7 @@ struct ChatView: View {
 
     @State private var messages: [ChatMessage] = []
     @State private var draftText: String = ""
+    @FocusState private var isComposerFocused: Bool
     @State private var isLoadingHistory = false
 
     // Decoupled run & live telemetry state
@@ -60,6 +61,10 @@ struct ChatView: View {
                         }
                         .padding(.horizontal, 16)
                         .padding(.vertical, 12)
+                    }
+                    .scrollDismissesKeyboard(.interactively)
+                    .onTapGesture {
+                        isComposerFocused = false
                     }
                     .refreshable {
                         if let cid = conversationId, !isStreaming {
@@ -308,6 +313,7 @@ struct ChatView: View {
     private var composerBar: some View {
         HStack(alignment: .bottom, spacing: 10) {
             TextField("Message Kepler...", text: $draftText, axis: .vertical)
+                .focused($isComposerFocused)
                 .lineLimit(1...6)
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
@@ -436,6 +442,7 @@ struct ChatView: View {
         guard !prompt.isEmpty, !isStreaming else { return }
 
         Haptics.light()
+        isComposerFocused = false
         let savedDraft = draftText
         draftText = ""
         errorBanner = nil
