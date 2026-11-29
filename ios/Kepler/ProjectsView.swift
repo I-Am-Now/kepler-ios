@@ -44,7 +44,7 @@ struct ProjectsView: View {
                         ContentUnavailableView(
                             "No Projects Loaded",
                             systemImage: "folder.badge.questionmark",
-                            description: Text("Pull down to refresh your Mac Studio project directories.")
+                            description: Text("Pull down to refresh your Mac project directories.")
                         )
                         .listRowBackground(Color.clear)
                     } else {
@@ -64,7 +64,7 @@ struct ProjectsView: View {
                 }
             }
             .navigationTitle("Projects")
-            .searchable(text: $searchText, prompt: "Search Mac Studio folders")
+            .searchable(text: $searchText, prompt: "Search Mac folders")
             .navigationDestination(item: $activeChat) { ctx in
                 ChatView(launchContext: ctx)
             }

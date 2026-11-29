@@ -215,7 +215,7 @@ enum BridgeSSEEvent: Equatable, Sendable {
         switch eventName {
         case "run":
             let runId = (obj["run_id"] as? String) ?? ""
-            let act = (obj["activity"] as? String) ?? "Starting on Mac Studio..."
+            let act = (obj["activity"] as? String) ?? "Starting on Mac..."
             return .run(seq: seq, runId: runId, conversationId: cid, activity: act)
         case "init":
             let model = (obj["model"] as? String) ?? ""

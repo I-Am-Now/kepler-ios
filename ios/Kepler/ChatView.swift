@@ -228,7 +228,7 @@ struct ChatView: View {
                             .foregroundStyle(KeplerTheme.statusSuccess)
                     }
 
-                    Text(currentActivity.isEmpty ? "Working on Mac Studio..." : currentActivity)
+                    Text(currentActivity.isEmpty ? "Working on Mac..." : currentActivity)
                         .font(.caption.weight(.medium))
                         .foregroundStyle(KeplerTheme.mainInk)
                         .lineLimit(1)
@@ -295,7 +295,7 @@ struct ChatView: View {
             Text("Ready in \(launchContext.title)")
                 .font(.headline)
                 .foregroundStyle(KeplerTheme.mainInk)
-            Text("Messages run directly on your Mac Studio and keep going even if you lock your iPhone.")
+            Text("Messages run directly on your Mac and keep going even if you lock your iPhone.")
                 .font(.subheadline)
                 .foregroundStyle(KeplerTheme.secondaryInk)
         }
@@ -445,7 +445,7 @@ struct ChatView: View {
         showStepsDrawer = false
         lastSeq = 0
         runStartedAt = Date()
-        currentActivity = "Starting on Mac Studio..."
+        currentActivity = "Starting on Mac..."
 
         let userMsg = ChatMessage(
             id: "local-u-\(UUID().uuidString)",
@@ -517,7 +517,7 @@ struct ChatView: View {
                 // On reconnect, fetch the authoritative snapshot first so we catch up instantly
                 if attempts > 0 {
                     isReconnecting = true
-                    currentActivity = "Reconnecting to Mac Studio..."
+                    currentActivity = "Reconnecting to Mac..."
                     let snap = try await client.fetchRun(runId: runId)
                     applySnapshot(snap, assistantId: assistantId)
                     isReconnecting = false
@@ -581,7 +581,7 @@ struct ChatView: View {
                 // Stream closed early while still running -> loop and reconnect
                 attempts += 1
                 if attempts > maxAttempts {
-                    errorBanner = "Lost live stream, but Kepler is still running on Mac Studio. Pull down to refresh."
+                    errorBanner = "Lost live stream, but Kepler is still running on Mac. Pull down to refresh."
                     isStreaming = false
                     isReconnecting = false
                     return
@@ -680,7 +680,7 @@ private struct MessageBubble: View {
                 if message.content.isEmpty {
                     HStack(spacing: 6) {
                         ProgressView().controlSize(.small)
-                        Text("Working on Mac Studio...")
+                        Text("Working on Mac...")
                             .font(.subheadline)
                             .foregroundStyle(KeplerTheme.secondaryInk)
                     }

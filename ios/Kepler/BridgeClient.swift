@@ -11,14 +11,14 @@ enum BridgeError: LocalizedError {
         case .invalidURL:
             return "Bridge URL is invalid. Check Settings."
         case .missingToken:
-            return "Bridge token is missing. Paste your Mac Studio token in Settings."
+            return "Bridge token is missing. Paste your Mac's token in Settings."
         case .httpStatus(let code, let body):
             if code == 401 {
                 return "Unauthorized (401). Double check your bridge token in Settings."
             }
-            return "Mac Studio bridge returned HTTP \(code): \(body)"
+            return "Mac bridge returned HTTP \(code): \(body)"
         case .decodingFailed(let detail):
-            return "Could not read response from Mac Studio: \(detail)"
+            return "Could not read response from Mac: \(detail)"
         }
     }
 }

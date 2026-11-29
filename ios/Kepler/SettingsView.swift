@@ -15,7 +15,7 @@ struct SettingsView: View {
                 KeplerTheme.pageSurface.ignoresSafeArea()
 
                 Form {
-                    Section("Mac Studio Bridge (Tailscale)") {
+                    Section("Mac Bridge (Tailscale)") {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Bridge URL")
                                 .font(.caption)
@@ -41,12 +41,12 @@ struct SettingsView: View {
 
                             HStack {
                                 if showToken {
-                                    TextField("Paste Mac Studio token", text: $settings.bearerToken)
+                                    TextField("Paste Mac token", text: $settings.bearerToken)
                                         .textInputAutocapitalization(.never)
                                         .autocorrectionDisabled()
                                         .font(.footnote.monospaced())
                                 } else {
-                                    SecureField("Paste Mac Studio token", text: $settings.bearerToken)
+                                    SecureField("Paste Mac token", text: $settings.bearerToken)
                                         .textInputAutocapitalization(.never)
                                         .autocorrectionDisabled()
                                         .font(.footnote.monospaced())
@@ -117,14 +117,14 @@ struct SettingsView: View {
                         Text(
                             settings.useSandbox
                                 ? "Kepler runs turns inside the standard workspace sandbox."
-                                : "Kepler runs turns without terminal sandbox limits on your Mac Studio."
+                                : "Kepler runs turns without terminal sandbox limits on your Mac."
                         )
                         .font(.caption)
                         .foregroundStyle(KeplerTheme.secondaryInk)
                     }
 
                     Section("Connection Notes") {
-                        Text("1. Keep Tailscale ON on your iPhone.\n2. Bridge runs privately on your Mac Studio tailnet only (port 8788).\n3. Long turns keep running on Mac Studio even if you lock your phone.")
+                        Text("1. Keep Tailscale ON on your iPhone.\n2. Bridge runs privately on your Mac tailnet only (port 8788).\n3. Long turns keep running on Mac even if you lock your phone.")
                             .font(.footnote)
                             .foregroundStyle(KeplerTheme.secondaryInk)
                     }

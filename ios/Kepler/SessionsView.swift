@@ -34,7 +34,7 @@ struct SessionsView: View {
                     }
 
                     if !appState.activeRuns.isEmpty {
-                        Section("Running on Mac Studio") {
+                        Section("Running on Mac") {
                             ForEach(appState.activeRuns) { run in
                                 Button {
                                     activeChat = ChatLaunchContext(
@@ -71,12 +71,12 @@ struct SessionsView: View {
                     if filteredSessions.isEmpty && !appState.isLoading {
                         Section {
                             VStack(alignment: .leading, spacing: 8) {
-                                Text(appState.settings.bearerToken.isEmpty ? "Connect to Mac Studio" : "No sessions found")
+                                Text(appState.settings.bearerToken.isEmpty ? "Connect to Mac" : "No sessions found")
                                     .font(.headline)
                                     .foregroundStyle(KeplerTheme.mainInk)
                                 Text(
                                     appState.settings.bearerToken.isEmpty
-                                        ? "Open Settings and paste your Kepler bridge token to view and resume your Mac Studio sessions."
+                                        ? "Open Settings and paste your Kepler bridge token to view and resume your Mac sessions."
                                         : "Tap New Session to start working with Kepler in any project folder."
                                 )
                                 .font(.subheadline)
@@ -96,7 +96,7 @@ struct SessionsView: View {
                             .listRowSeparator(.hidden)
                         }
                     } else {
-                        Section("Mac Studio Sessions") {
+                        Section("Mac Sessions") {
                             ForEach(filteredSessions) { session in
                                 Button {
                                     activeChat = ChatLaunchContext(
@@ -180,7 +180,7 @@ struct SessionsView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(appState.isConnected ? "Mac Studio Online" : "Connection Needed")
+                    Text(appState.isConnected ? "Mac Online" : "Connection Needed")
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(KeplerTheme.mainInk)
                     if let ms = appState.latencyMs, appState.isConnected {
@@ -300,7 +300,7 @@ private struct NewSessionSheet: View {
                     }
                 }
 
-                Section("All Mac Studio Projects") {
+                Section("All Mac Projects") {
                     ForEach(filteredProjects) { project in
                         projectButton(project)
                     }

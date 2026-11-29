@@ -40,7 +40,7 @@ final class KeplerTests: XCTestCase {
     func testSSEFrameParserMultiEventStreamWithActivity() {
         let stream = """
         event: run
-        data: {"seq":1,"run_id":"r-1","conversation_id":"","activity":"Starting on Mac Studio..."}
+        data: {"seq":1,"run_id":"r-1","conversation_id":"","activity":"Starting on Mac..."}
 
         : keepalive
 
@@ -69,7 +69,7 @@ final class KeplerTests: XCTestCase {
         events.append(contentsOf: parser.finish())
 
         XCTAssertEqual(events.count, 7)
-        XCTAssertEqual(events[0], .run(seq: 1, runId: "r-1", conversationId: "", activity: "Starting on Mac Studio..."))
+        XCTAssertEqual(events[0], .run(seq: 1, runId: "r-1", conversationId: "", activity: "Starting on Mac..."))
         XCTAssertEqual(events[1], .initialized(seq: 2, conversationId: "conv-42", model: "Gemini 4 Neon (High)", cwd: "/Users/example"))
         XCTAssertEqual(
             events[2],

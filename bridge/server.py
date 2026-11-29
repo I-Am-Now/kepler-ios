@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-Kepler iOS Bridge Server v2.0 for Mac Studio.
+Kepler iOS Bridge Server v2.0 for Mac.
 
 Exposes a loopback-only (127.0.0.1:8788) JSON + Resumable SSE API over Tailscale
-Serve so the native Kepler SwiftUI iOS app can browse Mac Studio projects, resume
+Serve so the native Kepler SwiftUI iOS app can browse Mac projects, resume
 Antigravity (agy) sessions in the right workspace, run decoupled turns that survive
 iPhone screen locks and cellular drops, and watch live tool activity.
 """
@@ -190,7 +190,7 @@ def describe_tool_step(tool_name: str, tool_info: dict[str, Any] | None) -> str:
         return f"Helper agent: {role}" if role else "Running helper agent"
     if name:
         return name.replace("_", " ").capitalize()
-    return "Working on Mac Studio"
+    return "Working on Mac"
 
 
 def list_projects() -> list[dict[str, Any]]:
@@ -308,7 +308,7 @@ class RunRecord:
         self.duration_seconds: float = 0.0
 
         self.text = ""
-        self.current_activity = "Starting on Mac Studio..."
+        self.current_activity = "Starting on Mac..."
         self.steps: list[dict[str, Any]] = []
         self.error: str | None = None
 

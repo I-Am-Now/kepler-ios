@@ -5,10 +5,11 @@
 <h1 align="center">Kepler iOS</h1>
 
 <p align="center">
-  <strong>A native SwiftUI iOS client and private Mac bridge for Google Antigravity CLI (<code>agy</code>) over Tailscale.</strong>
+  <strong>An unofficial native SwiftUI iOS client and private Mac bridge for Google Antigravity CLI (<code>agy</code>) over Tailscale.</strong>
 </p>
 
 <p align="center">
+  <em>Unofficial community project, not affiliated with or endorsed by Google.</em><br/>
   Zero third-party dependencies in Swift or Python. Decoupled background runs that survive iPhone screen locks and 5G handoffs.
 </p>
 
