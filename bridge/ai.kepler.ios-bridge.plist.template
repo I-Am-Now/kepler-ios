@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>ai.kepler.ios-bridge</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>__REPO_DIR__/bridge/server.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>__REPO_DIR__/bridge</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>KEPLER_BRIDGE_HOST</key>
+        <string>127.0.0.1</string>
+        <key>KEPLER_BRIDGE_PORT</key>
+        <string>8788</string>
+        <key>PATH</key>
+        <string>/opt/homebrew/bin:/usr/local/bin:__HOME__/.local/bin:/usr/bin:/bin</string>
+    </dict>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>__HOME__/Library/Logs/kepler-bridge/bridge.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>__HOME__/Library/Logs/kepler-bridge/bridge.err.log</string>
+</dict>
+</plist>

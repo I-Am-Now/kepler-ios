@@ -1,0 +1,10 @@
+.DS_Store
+*.xcuserdata
+DerivedData/
+ios/.deriveddata/
+ios/.deriveddata-device/
+build/
+.build/
+ios/Kepler.xcodeproj/xcuserdata/
+__pycache__/
+*.pyc

@@ -1,0 +1,470 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		01EFE1428F5A79654A02E737 /* ProjectsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17FA211D6FC273CD4D9C6D4D /* ProjectsView.swift */; };
+		23CFAF0DBC1223FA5D8F0CF0 /* KeplerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF584AED1E45A90C63E15DF2 /* KeplerTests.swift */; };
+		288B448952FD97467E125883 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29306C9E24440FB7562ACC11 /* ContentView.swift */; };
+		371B94A38990B8DAF30A677E /* SessionsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A395EFD15A18C72B80C016D /* SessionsView.swift */; };
+		376DE247D3B68B4DB559DC82 /* BridgeClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B227E175BEFB2288C714AA5B /* BridgeClient.swift */; };
+		462E8757AD5CB77278613A7C /* KeplerApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02C2E0C037B44F28BC203AA0 /* KeplerApp.swift */; };
+		55755CE046D0EE41E7C30571 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1932730CFA9C21AB1FF92D3B /* Assets.xcassets */; };
+		6C59E0391347F7DA89BABB0F /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107E7FF48033449CD5B61628 /* AppState.swift */; };
+		876301AF2BD7D04723259B1F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8EE12B7FC46FF533D745EE /* SettingsView.swift */; };
+		CD6A35F6CBF496457D047014 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834BA9D4D24FF50A9EB0DE00 /* Models.swift */; };
+		D414E5B7F817F32270DBC0B5 /* MarkdownMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 977F51BDCCFE10C9C7DE0B40 /* MarkdownMessageView.swift */; };
+		DA89FFDA42CA005782818790 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DEA361A6CDF89595E480E7 /* ChatView.swift */; };
+		E2D34F1DF31B27B99CBEFE55 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7CEF66805E0F808B9774A8 /* KeychainStore.swift */; };
+		E6C4AF42F997139E3B3C6D49 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA59B77E8D3DAA0B4B47A69 /* Theme.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		160E336C007AB726B9A098D8 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 12BA622036C78831A3BD6509 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F41D948D6A328D418C7A7A22;
+			remoteInfo = Kepler;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		02C2E0C037B44F28BC203AA0 /* KeplerApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeplerApp.swift; sourceTree = "<group>"; };
+		107E7FF48033449CD5B61628 /* AppState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppState.swift; sourceTree = "<group>"; };
+		11DEA361A6CDF89595E480E7 /* ChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatView.swift; sourceTree = "<group>"; };
+		17FA211D6FC273CD4D9C6D4D /* ProjectsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectsView.swift; sourceTree = "<group>"; };
+		1932730CFA9C21AB1FF92D3B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1B0CF05B481F240A20E19EDC /* Kepler.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Kepler.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		29306C9E24440FB7562ACC11 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		2A395EFD15A18C72B80C016D /* SessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsView.swift; sourceTree = "<group>"; };
+		5F7CEF66805E0F808B9774A8 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		834BA9D4D24FF50A9EB0DE00 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		977F51BDCCFE10C9C7DE0B40 /* MarkdownMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownMessageView.swift; sourceTree = "<group>"; };
+		AF8EE12B7FC46FF533D745EE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		B227E175BEFB2288C714AA5B /* BridgeClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeClient.swift; sourceTree = "<group>"; };
+		BF584AED1E45A90C63E15DF2 /* KeplerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeplerTests.swift; sourceTree = "<group>"; };
+		C5B6F5E088DBB88F22C15AD7 /* KeplerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KeplerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		FDA59B77E8D3DAA0B4B47A69 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		0C4188126CCC838A44FBA9AF = {
+			isa = PBXGroup;
+			children = (
+				B1B023A52254F152F8401021 /* Kepler */,
+				2DF66985FEFB823D91DDD78F /* KeplerTests */,
+				F4004F20897F718B71AC502D /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		2DF66985FEFB823D91DDD78F /* KeplerTests */ = {
+			isa = PBXGroup;
+			children = (
+				BF584AED1E45A90C63E15DF2 /* KeplerTests.swift */,
+			);
+			path = KeplerTests;
+			sourceTree = "<group>";
+		};
+		B1B023A52254F152F8401021 /* Kepler */ = {
+			isa = PBXGroup;
+			children = (
+				107E7FF48033449CD5B61628 /* AppState.swift */,
+				1932730CFA9C21AB1FF92D3B /* Assets.xcassets */,
+				B227E175BEFB2288C714AA5B /* BridgeClient.swift */,
+				11DEA361A6CDF89595E480E7 /* ChatView.swift */,
+				29306C9E24440FB7562ACC11 /* ContentView.swift */,
+				02C2E0C037B44F28BC203AA0 /* KeplerApp.swift */,
+				5F7CEF66805E0F808B9774A8 /* KeychainStore.swift */,
+				977F51BDCCFE10C9C7DE0B40 /* MarkdownMessageView.swift */,
+				834BA9D4D24FF50A9EB0DE00 /* Models.swift */,
+				17FA211D6FC273CD4D9C6D4D /* ProjectsView.swift */,
+				2A395EFD15A18C72B80C016D /* SessionsView.swift */,
+				AF8EE12B7FC46FF533D745EE /* SettingsView.swift */,
+				FDA59B77E8D3DAA0B4B47A69 /* Theme.swift */,
+			);
+			path = Kepler;
+			sourceTree = "<group>";
+		};
+		F4004F20897F718B71AC502D /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				1B0CF05B481F240A20E19EDC /* Kepler.app */,
+				C5B6F5E088DBB88F22C15AD7 /* KeplerTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		F41D948D6A328D418C7A7A22 /* Kepler */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 2695FD31A0B35CB8E463C119 /* Build configuration list for PBXNativeTarget "Kepler" */;
+			buildPhases = (
+				1D9AA8F80A314807490F1ECA /* Sources */,
+				637AC435FF894D1C4418FB81 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Kepler;
+			packageProductDependencies = (
+			);
+			productName = Kepler;
+			productReference = 1B0CF05B481F240A20E19EDC /* Kepler.app */;
+			productType = "com.apple.product-type.application";
+		};
+		FF248D1DC343D848D5AB5B75 /* KeplerTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 351EC710B936FA68B4C8A7F1 /* Build configuration list for PBXNativeTarget "KeplerTests" */;
+			buildPhases = (
+				105037F1F2A3442D7AB18336 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				176353A2BB9F330C32B48255 /* PBXTargetDependency */,
+			);
+			name = KeplerTests;
+			packageProductDependencies = (
+			);
+			productName = KeplerTests;
+			productReference = C5B6F5E088DBB88F22C15AD7 /* KeplerTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		12BA622036C78831A3BD6509 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					F41D948D6A328D418C7A7A22 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					FF248D1DC343D848D5AB5B75 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 9101E4AE8EB5F0E32EFE7B7E /* Build configuration list for PBXProject "Kepler" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 0C4188126CCC838A44FBA9AF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = F4004F20897F718B71AC502D /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F41D948D6A328D418C7A7A22 /* Kepler */,
+				FF248D1DC343D848D5AB5B75 /* KeplerTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		637AC435FF894D1C4418FB81 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				55755CE046D0EE41E7C30571 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		105037F1F2A3442D7AB18336 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				23CFAF0DBC1223FA5D8F0CF0 /* KeplerTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D9AA8F80A314807490F1ECA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C59E0391347F7DA89BABB0F /* AppState.swift in Sources */,
+				376DE247D3B68B4DB559DC82 /* BridgeClient.swift in Sources */,
+				DA89FFDA42CA005782818790 /* ChatView.swift in Sources */,
+				288B448952FD97467E125883 /* ContentView.swift in Sources */,
+				462E8757AD5CB77278613A7C /* KeplerApp.swift in Sources */,
+				E2D34F1DF31B27B99CBEFE55 /* KeychainStore.swift in Sources */,
+				D414E5B7F817F32270DBC0B5 /* MarkdownMessageView.swift in Sources */,
+				CD6A35F6CBF496457D047014 /* Models.swift in Sources */,
+				01EFE1428F5A79654A02E737 /* ProjectsView.swift in Sources */,
+				371B94A38990B8DAF30A677E /* SessionsView.swift in Sources */,
+				876301AF2BD7D04723259B1F /* SettingsView.swift in Sources */,
+				E6C4AF42F997139E3B3C6D49 /* Theme.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		176353A2BB9F330C32B48255 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F41D948D6A328D418C7A7A22 /* Kepler */;
+			targetProxy = 160E336C007AB726B9A098D8 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		1E9BD864749B4A565CDFC8BF /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.kepler.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kepler.app/Kepler";
+			};
+			name = Release;
+		};
+		95D74DBAAE6E267ACFBD6335 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Kepler;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.kepler;
+				PRODUCT_NAME = Kepler;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		B81938420187597E3DE96DB2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 2.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Debug;
+		};
+		BCD83EAF50E8C844EEF97E14 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				MARKETING_VERSION = 2.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.9;
+			};
+			name = Release;
+		};
+		F2E0A61290A0F8E994E6679A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Kepler;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.kepler;
+				PRODUCT_NAME = Kepler;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		FAD41220831EE119099BB8F0 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.kepler.tests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Kepler.app/Kepler";
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2695FD31A0B35CB8E463C119 /* Build configuration list for PBXNativeTarget "Kepler" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95D74DBAAE6E267ACFBD6335 /* Debug */,
+				F2E0A61290A0F8E994E6679A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		351EC710B936FA68B4C8A7F1 /* Build configuration list for PBXNativeTarget "KeplerTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FAD41220831EE119099BB8F0 /* Debug */,
+				1E9BD864749B4A565CDFC8BF /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9101E4AE8EB5F0E32EFE7B7E /* Build configuration list for PBXProject "Kepler" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B81938420187597E3DE96DB2 /* Debug */,
+				BCD83EAF50E8C844EEF97E14 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 12BA622036C78831A3BD6509 /* Project object */;
+}
