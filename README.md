@@ -23,8 +23,9 @@ Google Antigravity (`agy`) is an incredible agentic engineering CLI on macOS, bu
 
 ## Features
 
+- **Photo, Camera, File, and Clipboard Attachments (v2.1):** Attach up to 10 photos, camera captures, screenshots, clipboard images, PDFs, or documents (up to 25 MB each) straight from your iPhone. Uploads privately over Tailscale (`POST/GET /api/uploads`), renders cached inline thumbnails with pinch-to-zoom lightbox previews in chat, and automatically scopes `agy` with `--add-dir` so your agent can inspect them immediately.
 - **Decoupled Run Engine (`bridge/server.py`):** Runs `agy -p --output-format stream-json` independently of your iPhone's HTTP socket (`POST /api/runs`, `GET /api/runs/<id>`, `GET /api/runs/<id>/events?after=<seq>`).
-- **Auto-Reconnect and Background Recovery:** Lock your phone, answer a call, or switch from Wi-Fi to 5G. Your Mac keeps working and the iOS app catches up seamlessly via snapshot + sequenced SSE replay.
+- **Auto-Reconnect and Local Session Cache:** Lock your phone, answer a call, or switch from Wi-Fi to 5G. Your Mac keeps working, local drafts and chat transcripts persist across app restarts, and the iOS app catches up seamlessly via snapshot + sequenced SSE replay.
 - **Live Tool Activity Timeline:** Expandable live progress bar inside chat showing elapsed time, step count, and real tool activity (`Reading ChatView.swift`, `Running tests`, `Editing server.py`).
 - **Rich Native Markdown + Copyable Code Cards:** Renders prose cleanly alongside scrollable monospace code cards with 1-tap Copy and haptics.
 - **Project and Session Continuity:** Browse local `~/Projects`, `~/Agents`, and `~/Code` directories, pin favorite repos, and resume sessions in their remembered working directory.
@@ -105,13 +106,13 @@ See [SECURITY.md](SECURITY.md). In short:
 
 ## Running Tests
 
-Bridge unit tests (5 tests covering auth, workspace guards, decoupled runs, and resumable SSE replay):
+Bridge unit tests (6 tests covering auth, workspace guards, file uploads and attachment scoping, decoupled runs, and resumable SSE replay):
 
 ```bash
 python3 -m unittest discover -s bridge -v
 ```
 
-iOS unit tests (5 tests covering byte-level SSE frame parsing, tool activity events, health decoding, and Markdown code block splitting):
+iOS unit tests (10 tests covering byte-level SSE frame parsing, tool activity events, health decoding, Markdown code block splitting, session caching, image preparation, and attachment caching):
 
 ```bash
 xcodebuild test -project ios/Kepler.xcodeproj -scheme Kepler -destination 'platform=iOS Simulator,name=iPhone 16 Pro'

@@ -11,7 +11,7 @@ enum BridgeError: LocalizedError {
         case .invalidURL:
             return "Bridge URL is invalid. Check Settings."
         case .missingToken:
-            return "Bridge token is missing. Paste your Mac's token in Settings."
+            return "Bridge token is missing. Paste your Mac token in Settings."
         case .httpStatus(let code, let body):
             if code == 401 {
                 return "Unauthorized (401). Double check your bridge token in Settings."
@@ -159,6 +159,25 @@ struct BridgeClient: Sendable {
         let (data, response) = try await URLSession.shared.data(for: req)
         try validateHTTP(response: response, data: data)
         return try decode(MessagesResponse.self, from: data)
+    }
+
+    func uploadAttachment(filename: String, mimeType: String, data: Data) async throws -> UploadedAttachment {
+        var req = try authorizedRequest(path: "/api/uploads", method: "POST", timeout: 90)
+        req.setValue(mimeType, forHTTPHeaderField: "Content-Type")
+        let encodedName = filename.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "attachment"
+        req.setValue(encodedName, forHTTPHeaderField: "X-Filename")
+        req.httpBody = data
+        let (respData, response) = try await URLSession.shared.data(for: req)
+        try validateHTTP(response: response, data: respData)
+        return try decode(UploadedAttachment.self, from: respData)
+    }
+
+    func fetchUploadData(storedName: String) async throws -> Data {
+        let encoded = storedName.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? storedName
+        let req = try authorizedRequest(path: "/api/uploads/\(encoded)", timeout: 45)
+        let (data, response) = try await URLSession.shared.data(for: req)
+        try validateHTTP(response: response, data: data)
+        return data
     }
 
     func startRun(request payload: StartRunRequest) async throws -> RunSnapshot {

@@ -11,14 +11,17 @@ struct HealthResponse: Codable, Sendable {
     let modes: [String]?
     let defaultMode: String?
     let activeRuns: Int?
+    let uploads: Bool?
+    let maxUploadBytes: Int?
     let time: String
 
     enum CodingKeys: String, CodingKey {
-        case ok, service, version, host, models, modes, time
+        case ok, service, version, host, models, modes, uploads, time
         case homeDir = "home_dir"
         case defaultModel = "default_model"
         case defaultMode = "default_mode"
         case activeRuns = "active_runs"
+        case maxUploadBytes = "max_upload_bytes"
     }
 }
 
@@ -97,15 +100,93 @@ struct MessagesResponse: Codable, Sendable {
     }
 }
 
+struct UploadedAttachment: Codable, Identifiable, Hashable, Sendable {
+    let id: String
+    let filename: String
+    let storedName: String
+    let path: String
+    let mimeType: String
+    let sizeBytes: Int
+    let kind: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, filename, path, kind
+        case storedName = "stored_name"
+        case mimeType = "mime_type"
+        case sizeBytes = "size_bytes"
+    }
+
+    var isImage: Bool { kind == "image" || mimeType.hasPrefix("image/") }
+
+    var formattedSize: String {
+        guard sizeBytes > 0 else { return "" }
+        return ByteCountFormatter.string(fromByteCount: Int64(sizeBytes), countStyle: .file)
+    }
+
+    var iconName: String {
+        switch kind {
+        case "image": return "photo.fill"
+        case "pdf": return "doc.richtext.fill"
+        case "audio": return "waveform"
+        case "video": return "film.fill"
+        default: return "doc.text.fill"
+        }
+    }
+}
+
+struct PendingAttachment: Identifiable, Equatable, Sendable {
+    let id: String
+    let filename: String
+    let mimeType: String
+    let data: Data
+    let kind: String
+    let thumbnailData: Data?
+
+    var isImage: Bool { kind == "image" || mimeType.hasPrefix("image/") }
+
+    var sizeBytes: Int { data.count }
+
+    var formattedSize: String {
+        ByteCountFormatter.string(fromByteCount: Int64(data.count), countStyle: .file)
+    }
+
+    var iconName: String {
+        switch kind {
+        case "image": return "photo.fill"
+        case "pdf": return "doc.richtext.fill"
+        case "audio": return "waveform"
+        case "video": return "film.fill"
+        default: return "doc.text.fill"
+        }
+    }
+}
+
 struct ChatMessage: Codable, Identifiable, Equatable, Sendable {
     let id: String
     let role: String
     var content: String
     let createdAt: String
     let model: String
+    var attachments: [UploadedAttachment]?
+
+    init(
+        id: String,
+        role: String,
+        content: String,
+        createdAt: String,
+        model: String,
+        attachments: [UploadedAttachment]? = nil
+    ) {
+        self.id = id
+        self.role = role
+        self.content = content
+        self.createdAt = createdAt
+        self.model = model
+        self.attachments = attachments
+    }
 
     enum CodingKeys: String, CodingKey {
-        case id, role, content, model
+        case id, role, content, model, attachments
         case createdAt = "created_at"
     }
 
@@ -135,6 +216,8 @@ struct RunsResponse: Codable, Sendable {
 struct RunSnapshot: Codable, Identifiable, Equatable, Sendable {
     let runId: String
     let conversationId: String
+    let prompt: String?
+    let attachments: [UploadedAttachment]?
     let status: String
     let cwd: String
     let model: String
@@ -155,7 +238,7 @@ struct RunSnapshot: Codable, Identifiable, Equatable, Sendable {
     var isRunning: Bool { status == "running" }
 
     enum CodingKeys: String, CodingKey {
-        case status, cwd, model, mode, sandbox, text, steps, error
+        case prompt, attachments, status, cwd, model, mode, sandbox, text, steps, error
         case runId = "run_id"
         case conversationId = "conversation_id"
         case createdAt = "created_at"
@@ -175,9 +258,28 @@ struct StartRunRequest: Codable, Sendable {
     let model: String
     let mode: String
     let sandbox: Bool
+    let attachments: [UploadedAttachment]?
+
+    init(
+        prompt: String,
+        conversationId: String?,
+        cwd: String,
+        model: String,
+        mode: String,
+        sandbox: Bool,
+        attachments: [UploadedAttachment]? = nil
+    ) {
+        self.prompt = prompt
+        self.conversationId = conversationId
+        self.cwd = cwd
+        self.model = model
+        self.mode = mode
+        self.sandbox = sandbox
+        self.attachments = attachments
+    }
 
     enum CodingKeys: String, CodingKey {
-        case prompt, cwd, model, mode, sandbox
+        case prompt, cwd, model, mode, sandbox, attachments
         case conversationId = "conversation_id"
     }
 }
@@ -260,17 +362,22 @@ struct ChatLaunchContext: Identifiable, Hashable, Sendable {
     let title: String
     let workspacePath: String
     let activeRunId: String?
+    let forceNew: Bool
 
     init(
         conversationId: String?,
         title: String,
         workspacePath: String,
-        activeRunId: String? = nil
+        activeRunId: String? = nil,
+        forceNew: Bool = false
     ) {
-        self.id = conversationId ?? "new-\(workspacePath)-\(UUID().uuidString)"
+        self.id = forceNew
+            ? "new-\(workspacePath)-\(UUID().uuidString)"
+            : (conversationId ?? activeRunId ?? "new-\(workspacePath)-\(UUID().uuidString)")
         self.conversationId = conversationId
         self.title = title
         self.workspacePath = workspacePath
         self.activeRunId = activeRunId
+        self.forceNew = forceNew
     }
 }

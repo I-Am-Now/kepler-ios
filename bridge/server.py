@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Kepler iOS Bridge Server v2.0 for Mac.
+Kepler iOS Bridge Server v2.1 for Mac.
 
 Exposes a loopback-only (127.0.0.1:8788) JSON + Resumable SSE API over Tailscale
 Serve so the native Kepler SwiftUI iOS app can browse Mac projects, resume
@@ -14,6 +14,7 @@ import atexit
 import datetime
 import hmac
 import json
+import mimetypes
 import os
 import pathlib
 import re
@@ -30,7 +31,7 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-BRIDGE_VERSION = "2.0"
+BRIDGE_VERSION = "2.1"
 HOST = os.environ.get("KEPLER_BRIDGE_HOST", "127.0.0.1")
 PORT = int(os.environ.get("KEPLER_BRIDGE_PORT", "8788"))
 HOME_DIR = pathlib.Path(os.environ.get("KEPLER_HOME_DIR", str(pathlib.Path.home()))).resolve()
@@ -50,6 +51,18 @@ TOKEN_FILE = pathlib.Path(
 WORKSPACES_FILE = pathlib.Path(
     os.environ.get("KEPLER_BRIDGE_WORKSPACES_FILE", str(CONFIG_DIR / "session_workspaces.json"))
 )
+UPLOADS_DIR = pathlib.Path(
+    os.environ.get("KEPLER_BRIDGE_UPLOADS_DIR", str(CONFIG_DIR / "uploads"))
+)
+MAX_UPLOAD_BYTES = 25 * 1024 * 1024
+MAX_ATTACHMENTS_PER_RUN = 10
+UPLOAD_RETENTION_SECONDS = 30 * 24 * 3600
+SAFE_FILENAME_RE = re.compile(r"[^A-Za-z0-9._-]+")
+ATTACHMENT_BLOCK_RE = re.compile(
+    r"\n*\[Kepler iOS Attachments\]\s*(.*?)\s*\[/Kepler iOS Attachments\]\s*$",
+    re.DOTALL,
+)
+ATTACHMENT_LINE_RE = re.compile(r"^- (.+?) \(([^,]+),\s*([^)]+)\)\s*\|\s*(.+)$")
 
 AVAILABLE_MODELS = [
     "Gemini 4 Neon (High)",
@@ -151,6 +164,240 @@ def clean_user_content(raw: str) -> str:
     if match:
         return match.group(1).strip()
     return raw.strip()
+
+
+def classify_mime(mime_type: str, filename: str = "") -> str:
+    mt = (mime_type or "").split(";")[0].strip().lower()
+    ext = pathlib.Path(filename).suffix.lower()
+    if mt.startswith("image/") or ext in (".png", ".jpg", ".jpeg", ".heic", ".webp", ".gif"):
+        return "image"
+    if mt == "application/pdf" or ext == ".pdf":
+        return "pdf"
+    if mt.startswith("audio/") or ext in (".m4a", ".mp3", ".wav", ".aac"):
+        return "audio"
+    if mt.startswith("video/") or ext in (".mp4", ".mov", ".m4v"):
+        return "video"
+    return "file"
+
+
+def format_size(num_bytes: int) -> str:
+    if num_bytes < 1024:
+        return f"{num_bytes} B"
+    if num_bytes < 1024 * 1024:
+        return f"{max(1, round(num_bytes / 1024))} KB"
+    return f"{num_bytes / (1024 * 1024):.1f} MB"
+
+
+def sanitize_filename(raw_name: str, mime_type: str = "") -> str:
+    base = pathlib.Path(urllib.parse.unquote(raw_name or "")).name.strip()
+    cleaned = SAFE_FILENAME_RE.sub("_", base).strip("._")
+    if not cleaned:
+        cleaned = "attachment"
+    stem = pathlib.Path(cleaned).stem[:64] or "attachment"
+    ext = pathlib.Path(cleaned).suffix.lower()[:12]
+    if not ext:
+        mt = (mime_type or "").split(";")[0].strip().lower()
+        ext_map = {
+            "image/jpeg": ".jpg",
+            "image/jpg": ".jpg",
+            "image/png": ".png",
+            "image/heic": ".heic",
+            "image/webp": ".webp",
+            "image/gif": ".gif",
+            "application/pdf": ".pdf",
+            "text/plain": ".txt",
+            "text/markdown": ".md",
+            "text/csv": ".csv",
+            "application/json": ".json",
+        }
+        ext = ext_map.get(mt) or (mimetypes.guess_extension(mt) or "")
+    return f"{stem}{ext}"
+
+
+def _prune_old_uploads(uploads_dir: pathlib.Path) -> None:
+    cutoff = time.time() - UPLOAD_RETENTION_SECONDS
+    try:
+        for child in uploads_dir.iterdir():
+            if not child.is_file():
+                continue
+            try:
+                if child.stat().st_mtime < cutoff:
+                    child.unlink(missing_ok=True)
+            except OSError:
+                pass
+    except OSError:
+        pass
+
+
+def save_upload(raw_bytes: bytes, raw_filename: str, mime_type: str) -> dict[str, Any]:
+    size = len(raw_bytes)
+    if size <= 0:
+        raise ValueError("Empty upload body.")
+    if size > MAX_UPLOAD_BYTES:
+        raise ValueError(f"Upload exceeds limit of {MAX_UPLOAD_BYTES // (1024 * 1024)} MB.")
+
+    uploads_root = UPLOADS_DIR.resolve()
+    uploads_root.mkdir(parents=True, exist_ok=True)
+    try:
+        os.chmod(uploads_root, 0o700)
+    except OSError:
+        pass
+
+    mt = (mime_type or "application/octet-stream").split(";")[0].strip().lower()
+    if not mt:
+        mt = "application/octet-stream"
+    display_name = sanitize_filename(raw_filename, mt)
+    if mt == "application/octet-stream":
+        guessed, _ = mimetypes.guess_type(display_name)
+        if guessed:
+            mt = guessed
+
+    upload_id = secrets.token_hex(6)
+    ts = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%d-%H%M%S")
+    stored_name = f"{ts}-{upload_id}-{display_name}"
+    dest = (uploads_root / stored_name).resolve()
+    try:
+        dest.relative_to(uploads_root)
+    except ValueError as exc:
+        raise ValueError("Invalid upload filename.") from exc
+
+    dest.write_bytes(raw_bytes)
+    try:
+        os.chmod(dest, 0o600)
+    except OSError:
+        pass
+
+    _prune_old_uploads(uploads_root)
+
+    return {
+        "id": upload_id,
+        "filename": display_name,
+        "stored_name": stored_name,
+        "path": str(dest),
+        "mime_type": mt,
+        "size_bytes": size,
+        "kind": classify_mime(mt, display_name),
+    }
+
+
+def validate_upload_path(raw_path: str) -> pathlib.Path:
+    uploads_root = UPLOADS_DIR.resolve()
+    if not raw_path or not raw_path.strip():
+        raise ValueError("Attachment path is required.")
+    candidate = pathlib.Path(raw_path).expanduser().resolve()
+    try:
+        candidate.relative_to(uploads_root)
+    except ValueError as exc:
+        raise ValueError("Attachment path must stay inside Kepler uploads directory.") from exc
+    if not candidate.exists() or not candidate.is_file():
+        raise ValueError(f"Attachment not found: {candidate.name}")
+    return candidate
+
+
+def validate_attachment_items(raw_items: Any) -> list[dict[str, Any]]:
+    if raw_items is None:
+        return []
+    if not isinstance(raw_items, list):
+        raise ValueError("attachments must be a list.")
+    if len(raw_items) > MAX_ATTACHMENTS_PER_RUN:
+        raise ValueError(f"At most {MAX_ATTACHMENTS_PER_RUN} attachments allowed per message.")
+
+    uploads_root = UPLOADS_DIR.resolve()
+    result: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for item in raw_items:
+        if isinstance(item, str):
+            raw_path = item
+            provided_name = ""
+            provided_mime = ""
+            provided_id = ""
+        elif isinstance(item, dict):
+            raw_path = str(item.get("path") or "")
+            if not raw_path and item.get("stored_name"):
+                raw_path = str(uploads_root / pathlib.Path(str(item["stored_name"])).name)
+            provided_name = str(item.get("filename") or "")
+            provided_mime = str(item.get("mime_type") or "")
+            provided_id = str(item.get("id") or "")
+        else:
+            raise ValueError("Invalid attachment entry.")
+
+        resolved = validate_upload_path(raw_path)
+        resolved_str = str(resolved)
+        if resolved_str in seen:
+            continue
+        seen.add(resolved_str)
+
+        size_bytes = resolved.stat().st_size
+        stored_name = resolved.name
+        display_name = sanitize_filename(provided_name, provided_mime) if provided_name else stored_name
+        mt = provided_mime.split(";")[0].strip().lower()
+        if not mt:
+            guessed, _ = mimetypes.guess_type(display_name)
+            mt = guessed or "application/octet-stream"
+        att_id = provided_id or secrets.token_hex(6)
+        result.append(
+            {
+                "id": att_id,
+                "filename": display_name,
+                "stored_name": stored_name,
+                "path": resolved_str,
+                "mime_type": mt,
+                "size_bytes": size_bytes,
+                "kind": classify_mime(mt, display_name),
+            }
+        )
+    return result
+
+
+def compose_prompt_with_attachments(prompt: str, attachments: list[dict[str, Any]]) -> str:
+    if not attachments:
+        return prompt
+    lines = [
+        prompt.strip(),
+        "",
+        "[Kepler iOS Attachments]",
+        "The user attached the following local files on this Mac. Use read_file on these exact paths to inspect images, PDFs, or documents before answering:",
+    ]
+    for att in attachments:
+        size_label = format_size(int(att.get("size_bytes") or 0))
+        lines.append(
+            f"- {att['filename']} ({att['mime_type']}, {size_label}) | {att['path']}"
+        )
+    lines.append("[/Kepler iOS Attachments]")
+    return "\n".join(lines)
+
+
+def split_prompt_and_attachments(text: str) -> tuple[str, list[dict[str, Any]]]:
+    match = ATTACHMENT_BLOCK_RE.search(text)
+    if not match:
+        return text.strip(), []
+    clean_text = text[: match.start()].strip()
+    block = match.group(1)
+    attachments: list[dict[str, Any]] = []
+    for raw_line in block.splitlines():
+        m = ATTACHMENT_LINE_RE.match(raw_line.strip())
+        if not m:
+            continue
+        filename, mime_type, _size_label, path_str = (g.strip() for g in m.groups())
+        p = pathlib.Path(path_str)
+        size_bytes = 0
+        try:
+            if p.exists() and p.is_file():
+                size_bytes = p.stat().st_size
+        except OSError:
+            pass
+        attachments.append(
+            {
+                "id": p.name[:24] or filename,
+                "filename": filename,
+                "stored_name": p.name,
+                "path": path_str,
+                "mime_type": mime_type,
+                "size_bytes": size_bytes,
+                "kind": classify_mime(mime_type, filename),
+            }
+        )
+    return clean_text, attachments
 
 
 def describe_tool_step(tool_name: str, tool_info: dict[str, Any] | None) -> str:
@@ -262,7 +509,9 @@ def _parse_transcript_summary(conv_id: str) -> dict[str, Any]:
                 if etype in ("USER_INPUT", "PLANNER_RESPONSE"):
                     content = entry.get("content") or ""
                     if etype == "USER_INPUT":
-                        content = clean_user_content(content)
+                        content, atts = split_prompt_and_attachments(clean_user_content(content))
+                        if not content and atts:
+                            content = f"[{len(atts)} attachment{'s' if len(atts) != 1 else ''}]"
                     if content:
                         count += 1
                         preview = content.replace("\n", " ")[:140]
@@ -292,9 +541,12 @@ class RunRecord:
         mode: str,
         sandbox: bool,
         conversation_id: str = "",
+        attachments: list[dict[str, Any]] | None = None,
     ) -> None:
         self.run_id = run_id
-        self.prompt = prompt
+        self.display_prompt = prompt
+        self.attachments: list[dict[str, Any]] = list(attachments or [])
+        self.prompt = compose_prompt_with_attachments(prompt, self.attachments)
         self.cwd = cwd
         self.model = model
         self.mode = mode
@@ -371,6 +623,8 @@ class RunRecord:
             return {
                 "run_id": self.run_id,
                 "conversation_id": self.conversation_id,
+                "prompt": self.display_prompt,
+                "attachments": list(self.attachments),
                 "status": self.status,
                 "cwd": self.cwd,
                 "model": self.model,
@@ -419,6 +673,7 @@ class RunManager:
         mode: str,
         sandbox: bool,
         conversation_id: str = "",
+        attachments: list[dict[str, Any]] | None = None,
     ) -> RunRecord:
         run_id = str(uuid.uuid4())
         rec = RunRecord(
@@ -429,6 +684,7 @@ class RunManager:
             mode=mode,
             sandbox=sandbox,
             conversation_id=conversation_id,
+            attachments=attachments,
         )
         with self._lock:
             self._prune_locked()
@@ -509,6 +765,8 @@ class RunManager:
             cmd.extend(["--mode", rec.mode])
         if rec.sandbox:
             cmd.append("--sandbox")
+        if rec.attachments:
+            cmd.extend(["--add-dir", str(UPLOADS_DIR.resolve())])
         if rec.conversation_id:
             cmd.extend(["-r", rec.conversation_id])
         return cmd
@@ -817,7 +1075,10 @@ def list_sessions() -> list[dict[str, Any]]:
 def read_session_messages(conv_id: str, limit: int = 200) -> list[dict[str, Any]]:
     if not UUID_RE.match(conv_id):
         raise ValueError("Invalid conversation ID.")
-    transcript = AGY_DATA_DIR / "brain" / conv_id / ".system_generated" / "logs" / "transcript.jsonl"
+    logs_dir = AGY_DATA_DIR / "brain" / conv_id / ".system_generated" / "logs"
+    full_transcript = logs_dir / "transcript_full.jsonl"
+    compact_transcript = logs_dir / "transcript.jsonl"
+    transcript = full_transcript if full_transcript.exists() else compact_transcript
     if not transcript.exists():
         return []
 
@@ -836,18 +1097,20 @@ def read_session_messages(conv_id: str, limit: int = 200) -> list[dict[str, Any]
             created_at = entry.get("created_at") or ""
 
             if etype == "USER_INPUT":
-                text = clean_user_content(entry.get("content") or "")
-                if not text:
+                raw_text = clean_user_content(entry.get("content") or "")
+                text, attachments = split_prompt_and_attachments(raw_text)
+                if not text and not attachments:
                     continue
-                messages.append(
-                    {
-                        "id": f"{conv_id}-{step_index}-u",
-                        "role": "user",
-                        "content": text,
-                        "created_at": created_at,
-                        "model": "",
-                    }
-                )
+                msg_obj: dict[str, Any] = {
+                    "id": f"{conv_id}-{step_index}-u",
+                    "role": "user",
+                    "content": text,
+                    "created_at": created_at,
+                    "model": "",
+                }
+                if attachments:
+                    msg_obj["attachments"] = attachments
+                messages.append(msg_obj)
             elif etype == "PLANNER_RESPONSE":
                 text = (entry.get("content") or "").strip()
                 if not text:
@@ -910,10 +1173,20 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
             raise ValueError("Expected JSON object.")
         return data
 
-    def _parse_run_params(self, body: dict[str, Any]) -> tuple[str, pathlib.Path, str, str, str, bool]:
+    def _parse_run_params(
+        self, body: dict[str, Any]
+    ) -> tuple[str, pathlib.Path, str, str, str, bool, list[dict[str, Any]]]:
+        attachments = validate_attachment_items(body.get("attachments"))
         prompt = str(body.get("prompt") or "").strip()
         if not prompt:
-            raise ValueError("Prompt is required")
+            if attachments:
+                prompt = (
+                    "Please inspect the attached file."
+                    if len(attachments) == 1
+                    else "Please inspect the attached files."
+                )
+            else:
+                raise ValueError("Prompt or at least one attachment is required")
         workspace = validate_workspace_path(body.get("cwd") or body.get("workspace"))
         conv_id = body.get("conversation_id")
         resolved_conv = ""
@@ -928,7 +1201,7 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
         if mode not in AVAILABLE_MODES:
             mode = "standard"
         use_sandbox = bool(body.get("sandbox", True))
-        return prompt, workspace, resolved_conv, model, mode, use_sandbox
+        return prompt, workspace, resolved_conv, model, mode, use_sandbox, attachments
 
     def _stream_run_events(self, rec: RunRecord, after_seq: int = 0) -> None:
         self.send_response(HTTPStatus.OK)
@@ -990,6 +1263,8 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
                     "modes": AVAILABLE_MODES,
                     "default_mode": "standard",
                     "active_runs": RUN_MANAGER.active_count(),
+                    "uploads": True,
+                    "max_upload_bytes": MAX_UPLOAD_BYTES,
                     "time": datetime.datetime.now(datetime.timezone.utc).isoformat(),
                 },
             )
@@ -1016,13 +1291,29 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
             try:
                 msgs = read_session_messages(conv_id, limit=limit)
                 active_map = RUN_MANAGER.active_run_by_conversation()
+                active_run_id = active_map.get(conv_id)
+                if active_run_id:
+                    rec = RUN_MANAGER.get(active_run_id)
+                    if rec is not None and (rec.display_prompt or rec.attachments):
+                        last_user = next((m for m in reversed(msgs) if m.get("role") == "user"), None)
+                        if last_user is None or last_user.get("content") != rec.display_prompt:
+                            active_msg: dict[str, Any] = {
+                                "id": f"{active_run_id}-u",
+                                "role": "user",
+                                "content": rec.display_prompt,
+                                "created_at": rec.created_at,
+                                "model": "",
+                            }
+                            if rec.attachments:
+                                active_msg["attachments"] = list(rec.attachments)
+                            msgs.append(active_msg)
                 saved_ws = load_session_workspaces().get(conv_id, str(HOME_DIR))
                 self._send_json(
                     HTTPStatus.OK,
                     {
                         "conversation_id": conv_id,
                         "workspace": saved_ws,
-                        "active_run_id": active_map.get(conv_id),
+                        "active_run_id": active_run_id,
                         "messages": msgs,
                     },
                 )
@@ -1056,6 +1347,28 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
             self._stream_run_events(rec, after_seq=after)
             return
 
+        m_upload = re.fullmatch(r"/api/uploads/([^/]+)", path)
+        if m_upload:
+            stored_name = urllib.parse.unquote(m_upload.group(1))
+            try:
+                uploads_root = UPLOADS_DIR.resolve()
+                target = validate_upload_path(str(uploads_root / stored_name))
+                raw = target.read_bytes()
+            except ValueError:
+                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Upload not found"})
+                return
+            except OSError as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                return
+            guessed_mime, _ = mimetypes.guess_type(target.name)
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", guessed_mime or "application/octet-stream")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "private, max-age=3600")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_POST(self) -> None:
@@ -1065,10 +1378,39 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
         if not self._check_auth():
             return
 
+        if path == "/api/uploads":
+            try:
+                length = int(self.headers.get("Content-Length") or "0")
+            except ValueError:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Invalid Content-Length."})
+                return
+            if length <= 0:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": "Empty upload body."})
+                return
+            if length > MAX_UPLOAD_BYTES:
+                self._send_json(
+                    HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+                    {"error": f"File exceeds {MAX_UPLOAD_BYTES // (1024 * 1024)} MB upload limit."},
+                )
+                return
+            raw = self.rfile.read(length)
+            raw_filename = self.headers.get("X-Filename") or "attachment"
+            content_type = self.headers.get("Content-Type") or "application/octet-stream"
+            try:
+                meta = save_upload(raw, raw_filename, content_type)
+            except ValueError as exc:
+                self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
+                return
+            except OSError as exc:
+                self._send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": str(exc)})
+                return
+            self._send_json(HTTPStatus.CREATED, meta)
+            return
+
         if path == "/api/runs":
             try:
                 body = self._read_json_body()
-                prompt, workspace, conv_id, model, mode, use_sandbox = self._parse_run_params(body)
+                prompt, workspace, conv_id, model, mode, use_sandbox, attachments = self._parse_run_params(body)
             except (ValueError, json.JSONDecodeError) as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -1079,6 +1421,7 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
                 mode=mode,
                 sandbox=use_sandbox,
                 conversation_id=conv_id,
+                attachments=attachments,
             )
             self._send_json(HTTPStatus.CREATED, rec.snapshot())
             return
@@ -1086,7 +1429,7 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
         if path == "/api/chat/stream":
             try:
                 body = self._read_json_body()
-                prompt, workspace, conv_id, model, mode, use_sandbox = self._parse_run_params(body)
+                prompt, workspace, conv_id, model, mode, use_sandbox, attachments = self._parse_run_params(body)
             except (ValueError, json.JSONDecodeError) as exc:
                 self._send_json(HTTPStatus.BAD_REQUEST, {"error": str(exc)})
                 return
@@ -1097,6 +1440,7 @@ class KeplerBridgeHandler(BaseHTTPRequestHandler):
                 mode=mode,
                 sandbox=use_sandbox,
                 conversation_id=conv_id,
+                attachments=attachments,
             )
             self._stream_run_events(rec, after_seq=0)
             return

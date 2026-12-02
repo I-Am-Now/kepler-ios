@@ -68,18 +68,20 @@ struct ProjectsView: View {
             .navigationDestination(item: $activeChat) { ctx in
                 ChatView(launchContext: ctx)
             }
+            .onAppear {
+                Task { await appState.refreshIfStale() }
+            }
         }
     }
 
     private func projectRow(_ project: KeplerProject) -> some View {
         let pinned = appState.settings.isPinned(project.path)
+        let activeRun = appState.activeRun(forWorkspace: project.path)
+        let existingSession = appState.latestSession(forWorkspace: project.path)
+        let hasHistory = activeRun != nil || existingSession != nil || appState.cache.lastSessionId(forWorkspace: project.path) != nil
         return Button {
             Haptics.light()
-            activeChat = ChatLaunchContext(
-                conversationId: nil,
-                title: project.name,
-                workspacePath: project.path
-            )
+            activeChat = appState.resumeContext(for: project)
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: project.isGit ? "chevron.left.forwardslash.chevron.right" : "folder.fill")
@@ -97,11 +99,30 @@ struct ProjectsView: View {
                                 .font(.caption2)
                                 .foregroundStyle(KeplerTheme.goldEmphasis)
                         }
+                        if activeRun != nil {
+                            Text("LIVE")
+                                .font(.caption2.weight(.bold))
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(KeplerTheme.tealAction.opacity(0.18), in: Capsule())
+                                .foregroundStyle(KeplerTheme.tealAction)
+                        } else if hasHistory {
+                            Image(systemName: "bubble.left.and.bubble.right.fill")
+                                .font(.caption2)
+                                .foregroundStyle(KeplerTheme.tealAction.opacity(0.85))
+                        }
                     }
-                    Text(abbreviatePath(project.path))
-                        .font(.caption.monospaced())
-                        .foregroundStyle(KeplerTheme.secondaryInk)
-                        .lineLimit(1)
+                    if let preview = existingSession?.preview, !preview.isEmpty {
+                        Text(preview)
+                            .font(.caption)
+                            .foregroundStyle(KeplerTheme.secondaryInk)
+                            .lineLimit(1)
+                    } else {
+                        Text(abbreviatePath(project.path))
+                            .font(.caption.monospaced())
+                            .foregroundStyle(KeplerTheme.secondaryInk)
+                            .lineLimit(1)
+                    }
                 }
 
                 Spacer()
@@ -114,6 +135,26 @@ struct ProjectsView: View {
         }
         .buttonStyle(.plain)
         .listRowBackground(KeplerTheme.secondarySurface)
+        .contextMenu {
+            Button {
+                Haptics.light()
+                activeChat = ChatLaunchContext(
+                    conversationId: nil,
+                    title: project.name,
+                    workspacePath: project.path,
+                    forceNew: true
+                )
+            } label: {
+                Label("Start New Chat", systemImage: "square.and.pencil")
+            }
+
+            Button {
+                appState.settings.togglePin(project.path)
+                Haptics.light()
+            } label: {
+                Label(pinned ? "Unpin Project" : "Pin Project", systemImage: pinned ? "pin.slash" : "pin")
+            }
+        }
         .swipeActions(edge: .leading, allowsFullSwipe: true) {
             Button {
                 appState.settings.togglePin(project.path)

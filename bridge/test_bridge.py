@@ -68,8 +68,8 @@ events = [
     {{"event": "step_update", "step_update": {{"conversation_id": conv, "step_index": 1, "state": "DONE", "step_type": "tool", "tool_name": "read_file", "duration_seconds": 0.12, "tool_info": {{"parameters": {{"Path": "/tmp/ChatView.swift"}}}}}}}},
     {{"event": "step_update", "step_update": {{"conversation_id": conv, "step_index": 2, "state": "ACTIVE", "step_type": "thinking", "text_delta": "internal thought should not leak"}}}},
     {{"event": "step_update", "step_update": {{"conversation_id": conv, "step_index": 3, "state": "ACTIVE", "step_type": "agent_response", "text_delta": "Hello "}}}},
-    {{"event": "step_update", "step_update": {{"conversation_id": conv, "step_index": 3, "state": "DONE", "step_type": "agent_response", "text_delta": "Developer!"}}}},
-    {{"event": "result", "result": {{"conversation_id": conv, "status": "SUCCESS", "response": "Hello Developer!", "duration_seconds": 0.42}}}},
+    {{"event": "step_update", "step_update": {{"conversation_id": conv, "step_index": 3, "state": "DONE", "step_type": "agent_response", "text_delta": "world!"}}}},
+    {{"event": "result", "result": {{"conversation_id": conv, "status": "SUCCESS", "response": "Hello world!", "duration_seconds": 0.42}}}},
 ]
 for e in events:
     print(json.dumps(e), flush=True)
@@ -84,11 +84,13 @@ for e in events:
         self.orig_roots = server.PROJECT_ROOTS
         self.orig_bin = server.AGY_BIN
         self.orig_ws = server.WORKSPACES_FILE
+        self.orig_uploads = server.UPLOADS_DIR
         self.orig_mgr = server.RUN_MANAGER
 
         server.HOME_DIR = self.root.resolve()
         server.AGY_DATA_DIR = self.root / ".gemini" / "antigravity-cli"
         server.WORKSPACES_FILE = self.root / "session_workspaces.json"
+        server.UPLOADS_DIR = self.root / "uploads"
         server.PROJECT_ROOTS = [
             ("Home", server.HOME_DIR, False),
             ("Projects", server.HOME_DIR / "Projects", True),
@@ -112,6 +114,7 @@ for e in events:
         server.PROJECT_ROOTS = self.orig_roots
         server.AGY_BIN = self.orig_bin
         server.WORKSPACES_FILE = self.orig_ws
+        server.UPLOADS_DIR = self.orig_uploads
         server.RUN_MANAGER = self.orig_mgr
         self.tmpdir.cleanup()
 
@@ -142,7 +145,8 @@ for e in events:
         data = self._get("/healthz", token=None)
         self.assertTrue(data["ok"])
         self.assertEqual(data["service"], "kepler-ios-bridge")
-        self.assertEqual(data["version"], "2.0")
+        self.assertEqual(data["version"], "2.1")
+        self.assertTrue(data["uploads"])
         self.assertIn("standard", data["modes"])
 
     def test_auth_required(self) -> None:
@@ -193,7 +197,8 @@ for e in events:
             snap = self._get(f"/api/runs/{run_id}")
 
         self.assertEqual(snap["status"], "completed")
-        self.assertEqual(snap["text"], "Hello Developer!")
+        self.assertEqual(snap["prompt"], "Check ChatView")
+        self.assertEqual(snap["text"], "Hello world!")
         self.assertNotIn("internal thought", snap["text"])
         self.assertEqual(snap["conversation_id"], self.conv_id)
         self.assertEqual(len(snap["steps"]), 1)
@@ -223,6 +228,82 @@ for e in events:
         # Verify workspace was persisted for the conversation
         ws_map = server.load_session_workspaces()
         self.assertEqual(ws_map.get(self.conv_id), demo_cwd)
+
+    def test_upload_and_attachment_run_flow(self) -> None:
+        sample_png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+        req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/uploads",
+            data=sample_png,
+            headers={
+                "Authorization": "Bearer test-secret-token",
+                "Content-Type": "image/png",
+                "X-Filename": "../Sample Receipt.png",
+            },
+            method="POST",
+        )
+        with self._opener().open(req, timeout=5) as resp:
+            self.assertEqual(resp.status, 201)
+            meta = json.loads(resp.read().decode("utf-8"))
+
+        self.assertEqual(meta["kind"], "image")
+        self.assertEqual(meta["mime_type"], "image/png")
+        self.assertEqual(meta["size_bytes"], len(sample_png))
+        self.assertEqual(meta["filename"], "Sample_Receipt.png")
+        self.assertTrue(pathlib.Path(meta["path"]).is_file())
+
+        # Verify GET /api/uploads/<stored_name> returns exact bytes with auth
+        get_req = urllib.request.Request(
+            f"http://127.0.0.1:{self.port}/api/uploads/{meta['stored_name']}",
+            headers={"Authorization": "Bearer test-secret-token"},
+        )
+        with self._opener().open(get_req, timeout=5) as resp:
+            self.assertEqual(resp.read(), sample_png)
+
+        # Verify traversal outside uploads dir is blocked in /api/runs
+        demo_cwd = str((self.root / "Projects" / "demo-app").resolve())
+        with self.assertRaises(urllib.error.HTTPError) as ctx:
+            self._post(
+                "/api/runs",
+                {
+                    "prompt": "Read secret",
+                    "cwd": demo_cwd,
+                    "attachments": [{"path": "/etc/hosts"}],
+                },
+            )
+        self.assertEqual(ctx.exception.code, 400)
+
+        # Verify attachment-only run (blank prompt) succeeds and passes --add-dir
+        created = self._post(
+            "/api/runs",
+            {
+                "prompt": "",
+                "cwd": demo_cwd,
+                "model": "Gemini 4 Neon (High)",
+                "mode": "standard",
+                "sandbox": True,
+                "attachments": [meta],
+            },
+        )
+        self.assertEqual(created["prompt"], "Please inspect the attached file.")
+        self.assertEqual(len(created["attachments"]), 1)
+        rec = server.RUN_MANAGER.get(created["run_id"])
+        assert rec is not None
+        cmd = server.RUN_MANAGER._build_command(rec)
+        self.assertIn("--add-dir", cmd)
+        self.assertIn(str(server.UPLOADS_DIR.resolve()), cmd)
+        self.assertIn("[Kepler iOS Attachments]", rec.prompt)
+
+        # Verify split_prompt_and_attachments round-trips cleanly for transcript display
+        clean_text, parsed_atts = server.split_prompt_and_attachments(rec.prompt)
+        self.assertEqual(clean_text, "Please inspect the attached file.")
+        self.assertEqual(len(parsed_atts), 1)
+        self.assertEqual(parsed_atts[0]["filename"], "Sample_Receipt.png")
+        self.assertEqual(parsed_atts[0]["kind"], "image")
+
+        # Wait briefly for fake agy thread to finish cleanly before tearDown
+        deadline = time.time() + 5
+        while time.time() < deadline and rec.status == "running":
+            time.sleep(0.05)
 
 
 if __name__ == "__main__":

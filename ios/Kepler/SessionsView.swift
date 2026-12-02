@@ -156,12 +156,7 @@ struct SessionsView: View {
                 ChatView(launchContext: ctx)
             }
             .onAppear {
-                if !appState.settings.bearerToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-                   appState.sessions.isEmpty,
-                   !appState.isLoading
-                {
-                    Task { await appState.refreshAll() }
-                }
+                Task { await appState.refreshIfStale() }
             }
             .sheet(isPresented: $showNewSessionSheet) {
                 NewSessionSheet { ctx in
@@ -324,7 +319,8 @@ private struct NewSessionSheet: View {
                 ChatLaunchContext(
                     conversationId: nil,
                     title: project.name,
-                    workspacePath: project.path
+                    workspacePath: project.path,
+                    forceNew: true
                 )
             )
         } label: {

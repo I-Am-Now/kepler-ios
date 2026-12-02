@@ -16,11 +16,13 @@
 		55755CE046D0EE41E7C30571 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1932730CFA9C21AB1FF92D3B /* Assets.xcassets */; };
 		6C59E0391347F7DA89BABB0F /* AppState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107E7FF48033449CD5B61628 /* AppState.swift */; };
 		876301AF2BD7D04723259B1F /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8EE12B7FC46FF533D745EE /* SettingsView.swift */; };
+		959FD5F3D4130306D61CD5D7 /* SessionCacheStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFE7CF0B378436A50AA8FE16 /* SessionCacheStore.swift */; };
 		CD6A35F6CBF496457D047014 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = 834BA9D4D24FF50A9EB0DE00 /* Models.swift */; };
 		D414E5B7F817F32270DBC0B5 /* MarkdownMessageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 977F51BDCCFE10C9C7DE0B40 /* MarkdownMessageView.swift */; };
 		DA89FFDA42CA005782818790 /* ChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 11DEA361A6CDF89595E480E7 /* ChatView.swift */; };
 		E2D34F1DF31B27B99CBEFE55 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F7CEF66805E0F808B9774A8 /* KeychainStore.swift */; };
 		E6C4AF42F997139E3B3C6D49 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA59B77E8D3DAA0B4B47A69 /* Theme.swift */; };
+		F655752DD1ECD9F9D77AC652 /* AttachmentHelpers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69FA7767DE32D9BF5C09D7AA /* AttachmentHelpers.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -43,6 +45,7 @@
 		29306C9E24440FB7562ACC11 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		2A395EFD15A18C72B80C016D /* SessionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionsView.swift; sourceTree = "<group>"; };
 		5F7CEF66805E0F808B9774A8 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		69FA7767DE32D9BF5C09D7AA /* AttachmentHelpers.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AttachmentHelpers.swift; sourceTree = "<group>"; };
 		834BA9D4D24FF50A9EB0DE00 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		977F51BDCCFE10C9C7DE0B40 /* MarkdownMessageView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MarkdownMessageView.swift; sourceTree = "<group>"; };
 		AF8EE12B7FC46FF533D745EE /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -50,6 +53,7 @@
 		BF584AED1E45A90C63E15DF2 /* KeplerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeplerTests.swift; sourceTree = "<group>"; };
 		C5B6F5E088DBB88F22C15AD7 /* KeplerTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = KeplerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		FDA59B77E8D3DAA0B4B47A69 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		FFE7CF0B378436A50AA8FE16 /* SessionCacheStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCacheStore.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -75,6 +79,7 @@
 			children = (
 				107E7FF48033449CD5B61628 /* AppState.swift */,
 				1932730CFA9C21AB1FF92D3B /* Assets.xcassets */,
+				69FA7767DE32D9BF5C09D7AA /* AttachmentHelpers.swift */,
 				B227E175BEFB2288C714AA5B /* BridgeClient.swift */,
 				11DEA361A6CDF89595E480E7 /* ChatView.swift */,
 				29306C9E24440FB7562ACC11 /* ContentView.swift */,
@@ -83,6 +88,7 @@
 				977F51BDCCFE10C9C7DE0B40 /* MarkdownMessageView.swift */,
 				834BA9D4D24FF50A9EB0DE00 /* Models.swift */,
 				17FA211D6FC273CD4D9C6D4D /* ProjectsView.swift */,
+				FFE7CF0B378436A50AA8FE16 /* SessionCacheStore.swift */,
 				2A395EFD15A18C72B80C016D /* SessionsView.swift */,
 				AF8EE12B7FC46FF533D745EE /* SettingsView.swift */,
 				FDA59B77E8D3DAA0B4B47A69 /* Theme.swift */,
@@ -202,6 +208,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				6C59E0391347F7DA89BABB0F /* AppState.swift in Sources */,
+				F655752DD1ECD9F9D77AC652 /* AttachmentHelpers.swift in Sources */,
 				376DE247D3B68B4DB559DC82 /* BridgeClient.swift in Sources */,
 				DA89FFDA42CA005782818790 /* ChatView.swift in Sources */,
 				288B448952FD97467E125883 /* ContentView.swift in Sources */,
@@ -210,6 +217,7 @@
 				D414E5B7F817F32270DBC0B5 /* MarkdownMessageView.swift in Sources */,
 				CD6A35F6CBF496457D047014 /* Models.swift in Sources */,
 				01EFE1428F5A79654A02E737 /* ProjectsView.swift in Sources */,
+				959FD5F3D4130306D61CD5D7 /* SessionCacheStore.swift in Sources */,
 				371B94A38990B8DAF30A677E /* SessionsView.swift in Sources */,
 				876301AF2BD7D04723259B1F /* SettingsView.swift in Sources */,
 				E6C4AF42F997139E3B3C6D49 /* Theme.swift in Sources */,
@@ -252,6 +260,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kepler;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of receipts, documents, and screens to share with Kepler on your Mac.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
@@ -302,7 +311,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -322,7 +331,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.1.0;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
@@ -369,7 +378,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = "";
 				ENABLE_NS_ASSERTIONS = NO;
@@ -383,7 +392,7 @@
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 2.1.0;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -402,6 +411,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = Kepler;
+				INFOPLIST_KEY_NSCameraUsageDescription = "Take photos of receipts, documents, and screens to share with Kepler on your Mac.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";

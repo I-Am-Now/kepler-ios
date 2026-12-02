@@ -25,6 +25,7 @@ enum Haptics {
 @Observable
 final class AppState {
     let settings = AppSettings()
+    let cache = SessionCacheStore()
 
     var health: HealthResponse?
     var latencyMs: Int?
@@ -89,9 +90,15 @@ final class AppState {
         }
     }
 
-    func refreshAll() async {
-        isLoading = true
-        defer { isLoading = false }
+    func refreshAll(silent: Bool = false) async {
+        if !silent {
+            isLoading = true
+        }
+        defer {
+            if !silent {
+                isLoading = false
+            }
+        }
 
         do {
             let client = try makeClient()
@@ -107,10 +114,88 @@ final class AppState {
             self.sessions = try await loadedSessions
             let runs = (try? await loadedRuns) ?? []
             self.activeRuns = runs.filter { $0.isRunning }
+            self.cache.syncFromServer(sessions: self.sessions, activeRuns: self.activeRuns)
             self.connectionError = nil
             self.lastRefreshed = Date()
         } catch {
             self.connectionError = error.localizedDescription
         }
+    }
+
+    func refreshIfStale(minInterval: TimeInterval = 3) async {
+        guard !settings.bearerToken.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            return
+        }
+        guard !isLoading else { return }
+        if let lastRefreshed, Date().timeIntervalSince(lastRefreshed) < minInterval, !sessions.isEmpty {
+            return
+        }
+        await refreshAll(silent: !sessions.isEmpty)
+    }
+
+    func activeRun(forWorkspace path: String) -> RunSnapshot? {
+        let norm = SessionCacheStore.normalizeWorkspace(path)
+        return activeRuns.first { SessionCacheStore.normalizeWorkspace($0.cwd) == norm }
+    }
+
+    func latestSession(forWorkspace path: String) -> KeplerSession? {
+        let norm = SessionCacheStore.normalizeWorkspace(path)
+        if let preferredId = cache.lastSessionId(forWorkspace: norm),
+           let matched = sessions.first(where: { $0.id == preferredId })
+        {
+            return matched
+        }
+        return sessions.first {
+            guard let ws = $0.workspace, !ws.isEmpty else { return false }
+            return SessionCacheStore.normalizeWorkspace(ws) == norm
+        }
+    }
+
+    func resumeContext(for project: KeplerProject) -> ChatLaunchContext {
+        let norm = SessionCacheStore.normalizeWorkspace(project.path)
+
+        if let run = activeRun(forWorkspace: norm) {
+            let cid = !run.conversationId.isEmpty ? run.conversationId : cache.lastSessionId(forWorkspace: norm)
+            return ChatLaunchContext(
+                conversationId: cid,
+                title: project.name,
+                workspacePath: project.path,
+                activeRunId: run.runId
+            )
+        }
+
+        if let cachedRunId = cache.activeRunId(forConversation: nil, workspacePath: norm) {
+            return ChatLaunchContext(
+                conversationId: cache.lastSessionId(forWorkspace: norm),
+                title: project.name,
+                workspacePath: project.path,
+                activeRunId: cachedRunId
+            )
+        }
+
+        if let cachedSessionId = cache.lastSessionId(forWorkspace: norm) {
+            let matchingSession = sessions.first { $0.id == cachedSessionId }
+            return ChatLaunchContext(
+                conversationId: cachedSessionId,
+                title: matchingSession?.title ?? project.name,
+                workspacePath: project.path,
+                activeRunId: matchingSession?.activeRunId
+            )
+        }
+
+        if let latest = latestSession(forWorkspace: norm) {
+            return ChatLaunchContext(
+                conversationId: latest.id,
+                title: latest.title,
+                workspacePath: project.path,
+                activeRunId: latest.activeRunId
+            )
+        }
+
+        return ChatLaunchContext(
+            conversationId: nil,
+            title: project.name,
+            workspacePath: project.path
+        )
     }
 }
